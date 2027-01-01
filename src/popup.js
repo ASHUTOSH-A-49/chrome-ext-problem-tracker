@@ -59,8 +59,41 @@ function removeBookmark(bookmark) {
             (item) => item.url !== bookmark.url
         );
         chrome.storage.sync.set({ [AZ_PROBLEM_KEY]: updatedBookmarks }, () => {
-            console.log("Bookmark removed!");
             viewBookmarks(updatedBookmarks);
+            showToast("Removed from library", "#ef4444"); // Red toast
         });
     });
+}
+
+function showToast(message, bgColor = "#ef4444") {
+    const existing = document.getElementById("az-popup-toast");
+    if (existing) existing.remove();
+
+    const toast = document.createElement("div");
+    toast.id = "az-popup-toast";
+    toast.textContent = message;
+
+    Object.assign(toast.style, {
+        position: "fixed",
+        bottom: "10px",
+        left: "50%",
+        transform: "translateX(-50%)",
+        backgroundColor: bgColor,
+        color: "#ffffff",
+        padding: "6px 14px",
+        borderRadius: "6px",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "12px",
+        fontWeight: "600",
+        whiteSpace: "nowrap",
+        boxShadow: "0 4px 10px rgba(0, 0, 0, 0.25)",
+        zIndex: "9999",
+        pointerEvents: "none"
+    });
+
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 2000);
 }

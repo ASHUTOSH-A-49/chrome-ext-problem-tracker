@@ -18,12 +18,17 @@ window.addEventListener("load",addBookmarkButton);
 
 
 function addBookmarkButton(){
-    
+    if (document.getElementById("add-bookmark")) return;
     const bookmark = document.createElement('img');
-    bookmark.id = "add-bookmark"
-    bookmark.src = bookmarkUrl
-    bookmark.style.height = "30px";
-    bookmark.style.width = "30px";
+    bookmark.id = "add-bookmark";
+    bookmark.src = bookmarkUrl;
+    bookmark.title = "Add to AZ Bookmarks";
+    bookmark.style.height = "26px";
+    bookmark.style.width = "26px";
+    bookmark.style.cursor = "pointer";
+    bookmark.style.marginLeft = "10px";
+    bookmark.style.verticalAlign = "middle";
+    bookmark.style.transition = "transform 0.15s ease";
 
     const title = document.querySelector('h4.font-rubik.text-xl.font-bold')
     title.insertAdjacentElement("afterend",bookmark)
@@ -46,7 +51,7 @@ async function bookmarkHandler(){
     }
     const updatedBookmarks = [...CurrentBookmarks,bookmarkObj];
     chrome.storage.sync.set({AZ_PROBLEM_KEY:updatedBookmarks},()=>{
-        console.log("Updated the bookmarks correctly to:",updatedBookmarks)
+        showToast("Added to library!", "#10b981");
     })
 }
 
@@ -66,5 +71,36 @@ function getCurrentBookmarks(){
     
 }
 
+function showToast(message, bgColor = "#10b981") {
+    const existing = document.getElementById("az-bookmark-toast");
+    if (existing) existing.remove();
+
+    const toast = document.createElement("div");
+    toast.id = "az-bookmark-toast";
+    toast.textContent = message;
+
+    Object.assign(toast.style, {
+        position: "fixed",
+        bottom: "24px",
+        right: "24px",
+        backgroundColor: bgColor,
+        color: "#ffffff",
+        padding: "12px 20px",
+        borderRadius: "8px",
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "14px",
+        fontWeight: "600",
+        boxShadow: "0 4px 12px rgba(0, 0, 0, 0.3)",
+        zIndex: "2147483647", // highest possible z-index
+        opacity: "1",
+        pointerEvents: "none"
+    });
+
+    (document.body || document.documentElement).appendChild(toast);
+
+    setTimeout(() => {
+        toast.remove();
+    }, 2500);
+}
 
 
